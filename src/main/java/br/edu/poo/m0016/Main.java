@@ -67,7 +67,7 @@ public class Main {
 
         scanner.close();
     }
-    // Menu de gerenciamento de clientes
+
     public static void menuClientes(Scanner scanner) {
 
         int opcao;
@@ -122,7 +122,7 @@ public class Main {
 
         } while (opcao != 0);
     }
-    // Menu de gerenciamento de veículos
+
     public static void menuVeiculos(Scanner scanner) {
 
         int opcao;
@@ -300,14 +300,14 @@ public class Main {
             System.out.println("\nLocação cadastrada com sucesso!");
             System.out.println("O veículo agora está indisponível.");
         } else {
-            // Se o cadastro falhar, devolve a disponibilidade do veículo.
+
             veiculoEncontrado.setDisponivel(true);
             veiculoDAO.atualizar(veiculoEncontrado);
 
             System.out.println("\nNão foi possível cadastrar a locação.");
         }
     }
-    // Lista todas as locações cadastradas
+
     public static void listarLocacoes() {
 
         System.out.println("\n===== LOCAÇÕES CADASTRADAS =====");
@@ -325,7 +325,7 @@ public class Main {
             System.out.println("-------------------------------");
         }
     }
-    // Atualiza os dados de uma locação
+
     public static void atualizarLocacao(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR LOCAÇÃO =====");
@@ -390,7 +390,7 @@ public class Main {
             System.out.println("Não foi possível atualizar a locação.");
         }
     }
-    // Exclui uma locação pelo ID
+
     public static void excluirLocacao(Scanner scanner) {
 
         System.out.println("\n===== EXCLUIR LOCAÇÃO =====");
@@ -437,7 +437,7 @@ public class Main {
             System.out.println("Não foi possível excluir a locação.");
         }
     }
-    // Cadastra um cliente pelo teclado
+
     public static void cadastrarCliente(Scanner scanner) {
 
         System.out.println("\n===== CADASTRO DE CLIENTE =====");
@@ -454,10 +454,9 @@ public class Main {
         System.out.print("CEP: ");
         String cep = scanner.nextLine();
 
-        // Cria o cliente com os dados informados
+
         Cliente cliente = new Cliente(nome, cpf, telefone, cep);
 
-        // Consulta o endereço na ViaCEP
         System.out.println("\nConsultando endereço...");
 
         Cliente endereco = viaCep.consultarCep(cep);
@@ -467,7 +466,6 @@ public class Main {
             return;
         }
 
-        // Preenche automaticamente os dados do endereço
         cliente.setLogradouro(endereco.getLogradouro());
         cliente.setBairro(endereco.getBairro());
         cliente.setCidade(endereco.getCidade());
@@ -477,7 +475,7 @@ public class Main {
         System.out.print("Número do endereço: ");
         cliente.setNumero(scanner.nextLine());
 
-        // Salva o cliente no banco de dados
+
         boolean sucesso = clienteDAO.cadastrar(cliente);
 
         if (sucesso) {
@@ -486,7 +484,7 @@ public class Main {
             System.out.println("\nNão foi possível cadastrar o cliente.");
         }
     }
-    // Consulta um endereço através do CEP informado
+
     public static void consultarCep(Scanner scanner) {
 
         System.out.println("\n===== CONSULTAR CEP =====");
@@ -510,7 +508,7 @@ public class Main {
             System.out.println("Não foi possível consultar o CEP.");
         }
     }
-    // Lista todos os clientes cadastrados
+
     public static void listarClientes() {
 
         System.out.println("\n===== CLIENTES CADASTRADOS =====");
@@ -531,7 +529,7 @@ public class Main {
             System.out.println("-------------------------------");
         }
     }
-    // Atualiza os dados de um cliente
+
     public static void atualizarCliente(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR CLIENTE =====");
@@ -539,7 +537,7 @@ public class Main {
         System.out.print("Digite o ID do cliente: ");
         int id = Integer.parseInt(scanner.nextLine());
 
-        // Procura o cliente pelo ID
+
         Cliente cliente = null;
 
         for (Cliente c : clienteDAO.listarTodos()) {
@@ -566,7 +564,6 @@ public class Main {
         System.out.print("Novo CEP: ");
         String cep = scanner.nextLine();
 
-        // Consulta o novo endereço na ViaCEP
         Cliente endereco = viaCep.consultarCep(cep);
 
         if (endereco == null) {
@@ -592,7 +589,7 @@ public class Main {
             System.out.println("Não foi possível atualizar o cliente.");
         }
     }
-    // Exclui um cliente pelo ID
+
     public static void excluirCliente(Scanner scanner) {
 
         System.out.println("\n===== EXCLUIR CLIENTE =====");
@@ -608,7 +605,7 @@ public class Main {
             System.out.println("Não foi possível excluir o cliente.");
         }
     }
-    // Cadastra um veículo pelo teclado
+
     public static void cadastrarVeiculo(Scanner scanner) {
 
         System.out.println("\n===== CADASTRO DE VEÍCULO =====");
@@ -648,7 +645,6 @@ public class Main {
             System.out.println("\nNão foi possível cadastrar o veículo.");
         }
     }
-    // Lista todos os veículos cadastrados
     public static void listarVeiculos() {
 
         System.out.println("\n===== VEÍCULOS CADASTRADOS =====");
@@ -666,7 +662,7 @@ public class Main {
             System.out.println("-------------------------------");
         }
     }
-    // Atualiza os dados de um veículo cadastrado
+
     public static void atualizarVeiculo(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR VEÍCULO =====");
@@ -717,7 +713,7 @@ public class Main {
             System.out.println("\nNão foi possível atualizar o veículo.");
         }
     }
-    // Exclui um veículo pelo ID
+
     public static void excluirVeiculo(Scanner scanner) {
 
         System.out.println("\n===== EXCLUIR VEÍCULO =====");

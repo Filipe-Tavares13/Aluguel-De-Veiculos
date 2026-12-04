@@ -1,30 +1,21 @@
+
 package br.edu.poo.m0016;
 
 import br.edu.poo.m0016.dao.ClienteDAO;
-import br.edu.poo.m0016.model.Cliente;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Cria um cliente fictício para o teste
-        Cliente cliente = new Cliente(
-                "Cliente Teste",
-                "00000000000",
-                "87999999999",
-                "56500000"
-        );
-
-        // Cria o objeto responsável pelo acesso ao banco
         ClienteDAO clienteDAO = new ClienteDAO();
 
-        // Tenta cadastrar o cliente
-        boolean sucesso = clienteDAO.cadastrar(cliente);
+        // Exclui o cliente que possui ID 1
+        boolean sucesso = clienteDAO.excluir(1);
 
         if (sucesso) {
-            System.out.println("Cliente cadastrado com sucesso!");
+            System.out.println("Cliente excluído com sucesso!");
         } else {
-            System.out.println("Não foi possível cadastrar o cliente.");
+            System.out.println("Não foi possível excluir o cliente.");
         }
     }
 }

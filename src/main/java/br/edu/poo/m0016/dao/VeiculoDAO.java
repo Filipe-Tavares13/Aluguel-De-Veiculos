@@ -71,7 +71,6 @@ public class VeiculoDAO {
         return veiculos;
     }
 
-    // UPDATE: atualiza os dados de um veículo
     public boolean atualizar(Veiculo veiculo) {
 
         String sql = """
@@ -92,7 +91,6 @@ public class VeiculoDAO {
             stmt.setBigDecimal(6, veiculo.getValorDiaria());
             stmt.setBoolean(7, veiculo.isDisponivel());
 
-            // Identifica o veículo que será atualizado
             stmt.setInt(8, veiculo.getIdVeiculo());
 
             return stmt.executeUpdate() > 0;
@@ -102,7 +100,7 @@ public class VeiculoDAO {
             return false;
         }
     }
-    // DELETE: exclui um veículo pelo ID
+
     public boolean excluir(int idVeiculo) {
         String sql = "DELETE FROM veiculos WHERE id_veiculo = ?";
 

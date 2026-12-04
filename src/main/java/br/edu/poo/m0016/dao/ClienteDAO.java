@@ -115,7 +115,6 @@ public class ClienteDAO {
     }
 
 
-    // DELETE: exclui um cliente pelo seu ID
     public boolean excluir(int idCliente) {
 
         String sql = "DELETE FROM clientes WHERE id_cliente = ?";
@@ -123,10 +122,8 @@ public class ClienteDAO {
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
 
-            // Define o ID do cliente que será excluído
             stmt.setInt(1, idCliente);
 
-            // Executa a exclusão
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {

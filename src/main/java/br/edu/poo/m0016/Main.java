@@ -1,17 +1,30 @@
 package br.edu.poo.m0016;
 
-//TIP Para <b>executar</b> o código, pressione <shortcut actionId="Run"/> ou
-// clique no ícone <icon src="AllIcons.Actions.Execute"/> no gutter.
-public class Main {
-    static void main() {
-        //TIP Pressione <shortcut actionId="ShowIntentionActions"/> com seu caret no texto destacado
-        // para ver como IntelliJ IDEA sugere corrigi-lo.
-        IO.println(String.format("Hello and welcome!"));
+import br.edu.poo.m0016.dao.ClienteDAO;
+import br.edu.poo.m0016.model.Cliente;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Pressione <shortcut actionId="Debug"/> para iniciar a depuração do seu código. Definimos um ponto de interrupção <icon src="AllIcons.Debugger.Db_set_breakpoint"/>
-            // para você, mas você sempre pode adicionar mais pressionando <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+public class Main {
+
+    public static void main(String[] args) {
+
+        // Cria um cliente fictício para o teste
+        Cliente cliente = new Cliente(
+                "Cliente Teste",
+                "00000000000",
+                "87999999999",
+                "56500000"
+        );
+
+        // Cria o objeto responsável pelo acesso ao banco
+        ClienteDAO clienteDAO = new ClienteDAO();
+
+        // Tenta cadastrar o cliente
+        boolean sucesso = clienteDAO.cadastrar(cliente);
+
+        if (sucesso) {
+            System.out.println("Cliente cadastrado com sucesso!");
+        } else {
+            System.out.println("Não foi possível cadastrar o cliente.");
         }
     }
 }

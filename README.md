@@ -1,9 +1,10 @@
 # Sistema de Locação de Veículos
 
 ## Sobre o projeto
+
 Sistema desenvolvido em Java para gerenciamento de uma locadora de veículos, permitindo o cadastro e gerenciamento de clientes, veículos e locações.
 
-O sistema utiliza banco de dados MySQL para armazenar as informações e a API ViaCEP para consultar endereços através do CEP.
+O sistema utiliza banco de dados MySQL para armazenar as informações, JDBC para realizar a conexão e operações no banco de dados e a API ViaCEP para consultar endereços através do CEP.
 
 ## Tecnologias utilizadas
 
@@ -43,27 +44,30 @@ O sistema utiliza banco de dados MySQL para armazenar as informações e a API V
 - Java JDK 25
 - MySQL Server 8.0 ou superior
 - IntelliJ IDEA ou outra IDE compatível com Maven
+- Conexão com a internet para utilizar a API ViaCEP
 
 ## Configuração do banco de dados
 
 1. Instale e inicie o MySQL Server.
 2. Abra o MySQL Workbench utilizando uma conexão administrativa.
 3. Abra o arquivo `banco_de_dados.sql`.
-4. Execute todo o script para criar o banco, as tabelas e o usuário da aplicação.
+4. Execute todo o script para criar o banco de dados, as tabelas e o usuário da aplicação.
 5. O usuário utilizado pelo sistema é `locadora`, sem senha.
+
+**Importante:** o MySQL Server precisa estar em execução antes de iniciar o sistema.
 
 ## Configuração do projeto
 
 1. Abra o projeto no IntelliJ IDEA.
 2. Aguarde o Maven baixar as dependências.
-3. Na pasta principal, copie o arquivo `.env.example` e crie uma cópia chamada `.env`.
+3. Na pasta principal do projeto, copie o arquivo `.env.example` e crie uma cópia chamada `.env`.
 4. Confira se as configurações estão assim:
 
-   DB_URL=jdbc:mysql://localhost:3306/locadora_veiculos
-
-   DB_USER=locadora
-
-   DB_PASSWORD=
+```properties
+DB_URL=jdbc:mysql://localhost:3306/locadora_veiculos
+DB_USER=locadora
+DB_PASSWORD=
+```
 
 ## Execução
 
@@ -71,7 +75,7 @@ Execute a classe `Main.java`, localizada no pacote:
 
 `br.edu.poo.m0016`
 
-O sistema apresentará um menu interativo no terminal.
+O sistema apresentará um menu interativo no terminal, permitindo gerenciar clientes, veículos e locações.
 
 ## API externa
 

@@ -13,14 +13,15 @@ import java.util.List;
 
 public class ClienteDAO {
 
+
     public boolean cadastrar(Cliente cliente) {
 
         String sql = """
-                INSERT INTO clientes
-                (nome, cpf, telefone, cep, logradouro, numero,
-                 complemento, bairro, cidade, uf)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """;
+            INSERT INTO clientes
+            (nome, cpf, telefone, cep, logradouro, numero,
+             complemento, bairro, cidade, uf)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -39,10 +40,17 @@ public class ClienteDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao cadastrar cliente: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1062) {
+                System.out.println("Já existe um cliente cadastrado com esse CPF!");
+            } else {
+                System.out.println("Erro ao cadastrar cliente: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
     public List<Cliente> listarTodos() {
 
@@ -80,15 +88,16 @@ public class ClienteDAO {
         return clientes;
     }
 
+
     public boolean atualizar(Cliente cliente) {
 
         String sql = """
-                UPDATE clientes
-                SET nome = ?, cpf = ?, telefone = ?, cep = ?,
-                    logradouro = ?, numero = ?, complemento = ?,
-                    bairro = ?, cidade = ?, uf = ?
-                WHERE id_cliente = ?
-                """;
+            UPDATE clientes
+            SET nome = ?, cpf = ?, telefone = ?, cep = ?,
+                logradouro = ?, numero = ?, complemento = ?,
+                bairro = ?, cidade = ?, uf = ?
+            WHERE id_cliente = ?
+            """;
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -109,10 +118,17 @@ public class ClienteDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao atualizar cliente: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1062) {
+                System.out.println("Já existe outro cliente cadastrado com esse CPF!");
+            } else {
+                System.out.println("Erro ao atualizar cliente: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
 
 

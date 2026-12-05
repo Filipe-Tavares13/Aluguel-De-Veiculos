@@ -62,7 +62,22 @@ public class Main {
 
         return segundoDigito == Character.getNumericValue(cpf.charAt(10));
     }
+    public static boolean validarNome(String nome) {
+        return nome.matches("[\\p{L}\\p{M}]+([ '\\-][\\p{L}\\p{M}]+)*");
+    }
 
+    public static boolean validarTextoVeiculo(String texto) {
+        return texto.matches("[\\p{L}\\p{M}0-9]+([ .'-][\\p{L}\\p{M}0-9]+)*");
+    }
+
+    public static boolean validarValorDiaria(BigDecimal valor) {
+        return valor.compareTo(BigDecimal.ZERO) > 0
+                && valor.compareTo(VALOR_MAXIMO_DIARIA) <= 0
+                && valor.stripTrailingZeros().scale() <= 2;
+    }
+
+    private static final BigDecimal VALOR_MAXIMO_DIARIA =
+            new BigDecimal("99999999.99");
 
     public static void main(String[] args) {
 
@@ -268,6 +283,7 @@ public class Main {
     }
 
 
+
     public static void cadastrarLocacao(Scanner scanner) {
 
         System.out.println("\n===== CADASTRO DE LOCAÇÃO =====");
@@ -354,25 +370,10 @@ public class Main {
         while (true) {
             try {
                 System.out.print("Data de início (AAAA-MM-DD): ");
-                dataInicio = LocalDate.parse(scanner.nextLine());
+                dataInicio = LocalDate.parse(scanner.nextLine().trim());
 
-                break;
-
-            } catch (java.time.format.DateTimeParseException erro) {
-                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
-            }
-        }
-
-        // Validação da data de término
-        LocalDate dataFim;
-
-        while (true) {
-            try {
-                System.out.print("Data de término (AAAA-MM-DD): ");
-                dataFim = LocalDate.parse(scanner.nextLine());
-
-                if (dataFim.isBefore(dataInicio)) {
-                    System.out.println("A data de término não pode ser anterior à data de início!");
+                if (dataInicio.isBefore(LocalDate.now())) {
+                    System.out.println("A data de início não pode estar no passado!");
                     continue;
                 }
 
@@ -383,11 +384,45 @@ public class Main {
             }
         }
 
-        // Calcula a quantidade de dias e o valor total
-        long quantidadeDias = ChronoUnit.DAYS.between(dataInicio, dataFim) + 1;
+        // Validação da data de término
+        LocalDate dataFim;
+        long quantidadeDias;
+        BigDecimal valorTotal;
 
-        BigDecimal valorTotal = veiculoEncontrado.getValorDiaria()
-                .multiply(BigDecimal.valueOf(quantidadeDias));
+        while (true) {
+            try {
+                System.out.print("Data de término (AAAA-MM-DD): ");
+                dataFim = LocalDate.parse(scanner.nextLine().trim());
+
+                if (dataFim.isBefore(dataInicio)) {
+                    System.out.println(
+                            "A data de término não pode ser anterior à data de início!"
+                    );
+                    continue;
+                }
+
+                // Calcula a quantidade de dias
+                quantidadeDias = ChronoUnit.DAYS.between(dataInicio, dataFim) + 1;
+
+                // Calcula o valor total
+                valorTotal = veiculoEncontrado.getValorDiaria()
+                        .multiply(BigDecimal.valueOf(quantidadeDias));
+
+                // Verifica o limite do banco de dados
+                if (valorTotal.compareTo(VALOR_MAXIMO_DIARIA) > 0) {
+                    System.out.println(
+                            "O valor total da locação ultrapassa o limite permitido!"
+                    );
+                    System.out.println("Informe uma data de término menor.");
+                    continue;
+                }
+
+                break;
+
+            } catch (java.time.format.DateTimeParseException erro) {
+                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
+            }
+        }
 
         // Exibe o resumo da locação
         System.out.println("\n===== RESUMO DA LOCAÇÃO =====");
@@ -424,12 +459,14 @@ public class Main {
             System.out.println("O veículo agora está indisponível.");
         } else {
 
+            // Devolve a disponibilidade caso o cadastro falhe
             veiculoEncontrado.setDisponivel(true);
             veiculoDAO.atualizar(veiculoEncontrado);
 
             System.out.println("\nNão foi possível cadastrar a locação.");
         }
     }
+
 
 
     public static void listarLocacoes() {
@@ -451,11 +488,14 @@ public class Main {
     }
 
 
+
     public static void atualizarLocacao(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR LOCAÇÃO =====");
 
+        // Validação do ID
         int id;
+
         while (true) {
             try {
                 System.out.print("Digite o ID da locação: ");
@@ -465,6 +505,7 @@ public class Main {
                     System.out.println("Informe um ID válido!");
                     continue;
                 }
+
                 break;
 
             } catch (NumberFormatException erro) {
@@ -472,6 +513,7 @@ public class Main {
             }
         }
 
+        // Busca a locação
         Locacao locacaoEncontrada = null;
 
         for (Locacao locacao : locacaoDAO.listarTodos()) {
@@ -486,35 +528,7 @@ public class Main {
             return;
         }
 
-        LocalDate dataInicio;
-        while (true) {
-            try {
-                System.out.print("Nova data de início (AAAA-MM-DD): ");
-                dataInicio = LocalDate.parse(scanner.nextLine());
-                break;
-
-            } catch (java.time.format.DateTimeParseException erro) {
-                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
-            }
-        }
-
-        LocalDate dataFim;
-        while (true) {
-            try {
-                System.out.print("Nova data de término (AAAA-MM-DD): ");
-                dataFim = LocalDate.parse(scanner.nextLine());
-
-                if (dataFim.isBefore(dataInicio)) {
-                    System.out.println("A data de término não pode ser anterior à data de início!");
-                    continue;
-                }
-                break;
-
-            } catch (java.time.format.DateTimeParseException erro) {
-                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
-            }
-        }
-
+        // Busca o veículo relacionado
         Veiculo veiculoEncontrado = null;
 
         for (Veiculo veiculo : veiculoDAO.listarTodos()) {
@@ -529,24 +543,83 @@ public class Main {
             return;
         }
 
-        long dias = ChronoUnit.DAYS.between(dataInicio, dataFim) + 1;
+        // Validação da data de início
+        LocalDate dataInicio;
 
-        BigDecimal valorTotal = veiculoEncontrado.getValorDiaria()
-                .multiply(BigDecimal.valueOf(dias));
+        while (true) {
+            try {
+                System.out.print("Nova data de início (AAAA-MM-DD): ");
+                dataInicio = LocalDate.parse(scanner.nextLine().trim());
 
+                if (dataInicio.isBefore(LocalDate.now())) {
+                    System.out.println("A data de início não pode estar no passado!");
+                    continue;
+                }
+
+                break;
+
+            } catch (java.time.format.DateTimeParseException erro) {
+                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
+            }
+        }
+
+        // Validação da data de término e do valor total
+        LocalDate dataFim;
+        long dias;
+        BigDecimal valorTotal;
+
+        while (true) {
+            try {
+                System.out.print("Nova data de término (AAAA-MM-DD): ");
+                dataFim = LocalDate.parse(scanner.nextLine().trim());
+
+                if (dataFim.isBefore(dataInicio)) {
+                    System.out.println(
+                            "A data de término não pode ser anterior à data de início!"
+                    );
+                    continue;
+                }
+
+                // Calcula a quantidade de dias
+                dias = ChronoUnit.DAYS.between(dataInicio, dataFim) + 1;
+
+                // Calcula o valor total
+                valorTotal = veiculoEncontrado.getValorDiaria()
+                        .multiply(BigDecimal.valueOf(dias));
+
+                // Verifica o limite do banco de dados
+                if (valorTotal.compareTo(VALOR_MAXIMO_DIARIA) > 0) {
+                    System.out.println(
+                            "O valor total ultrapassa o limite permitido pelo banco de dados!"
+                    );
+                    System.out.println("Informe uma data de término menor.");
+                    continue;
+                }
+
+                break;
+
+            } catch (java.time.format.DateTimeParseException erro) {
+                System.out.println("Data inválida! Utilize o formato AAAA-MM-DD.");
+            }
+        }
+
+        // Atualiza os dados somente após todas as validações
         locacaoEncontrada.setDataInicio(dataInicio);
         locacaoEncontrada.setDataFim(dataFim);
         locacaoEncontrada.setValorTotal(valorTotal);
 
+        // Atualização no banco de dados
         boolean sucesso = locacaoDAO.atualizar(locacaoEncontrada);
 
         if (sucesso) {
-            System.out.println("Locação atualizada com sucesso!");
+            System.out.println("\nLocação atualizada com sucesso!");
+            System.out.println("Quantidade de dias: " + dias);
             System.out.println("Novo valor total: R$ " + valorTotal);
         } else {
-            System.out.println("Não foi possível atualizar a locação.");
+            System.out.println("\nNão foi possível atualizar a locação.");
         }
     }
+
 
 
 
@@ -621,6 +694,7 @@ public class Main {
 
 
 
+
     public static void cadastrarCliente(Scanner scanner) {
 
         System.out.println("\n===== CADASTRO DE CLIENTE =====");
@@ -632,14 +706,15 @@ public class Main {
             System.out.print("Nome: ");
             nome = scanner.nextLine().trim();
 
-            if (nome.isEmpty()) {
-                System.out.println("O nome não pode ficar vazio!");
+            if (!validarNome(nome) || nome.length() > 100) {
+                System.out.println("Nome inválido! Informe apenas letras e até 100 caracteres.");
             }
 
-        } while (nome.isEmpty());
+        } while (!validarNome(nome) || nome.length() > 100);
 
         // Validação do CPF
         String cpf;
+
         do {
             System.out.print("CPF (11 números): ");
             cpf = scanner.nextLine().replaceAll("\\D", "");
@@ -680,6 +755,7 @@ public class Main {
 
         System.out.println("\nConsultando endereço...");
 
+        // Consulta o endereço pela API ViaCEP
         Cliente endereco = viaCep.consultarCep(cep);
 
         if (endereco == null) {
@@ -693,9 +769,23 @@ public class Main {
         cliente.setUf(endereco.getUf());
         cliente.setComplemento(endereco.getComplemento());
 
-        System.out.print("Número do endereço: ");
-        cliente.setNumero(scanner.nextLine().trim());
+        // Validação do número do endereço
+        String numero;
 
+        while (true) {
+            System.out.print("Número do endereço: ");
+            numero = scanner.nextLine().trim();
+
+            if (numero.length() > 10) {
+                System.out.println("O número deve ter no máximo 10 caracteres.");
+            } else {
+                break;
+            }
+        }
+
+        cliente.setNumero(numero);
+
+        // Cadastro no banco de dados
         boolean sucesso = clienteDAO.cadastrar(cliente);
 
         if (sucesso) {
@@ -704,6 +794,7 @@ public class Main {
             System.out.println("\nNão foi possível cadastrar o cliente.");
         }
     }
+
 
 
     public static void consultarCep(Scanner scanner) {
@@ -751,7 +842,6 @@ public class Main {
         }
     }
 
-
     public static void atualizarCliente(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR CLIENTE =====");
@@ -776,6 +866,7 @@ public class Main {
             }
         }
 
+        // Busca o cliente
         Cliente cliente = null;
 
         for (Cliente c : clienteDAO.listarTodos()) {
@@ -794,19 +885,18 @@ public class Main {
         String nome;
 
         do {
-            System.out.print("Novo nome: ");
+            System.out.print("Nome: ");
             nome = scanner.nextLine().trim();
 
-            if (nome.isEmpty()) {
-                System.out.println("O nome não pode ficar vazio!");
+            if (!validarNome(nome) || nome.length() > 100) {
+                System.out.println("Nome inválido! Informe apenas letras e até 100 caracteres.");
             }
 
-        } while (nome.isEmpty());
-
-        cliente.setNome(nome);
+        } while (!validarNome(nome) || nome.length() > 100);
 
         // Validação do CPF
         String cpf;
+
         do {
             System.out.print("Novo CPF (11 números): ");
             cpf = scanner.nextLine().replaceAll("\\D", "");
@@ -816,8 +906,6 @@ public class Main {
             }
 
         } while (!validarCPF(cpf));
-
-        cliente.setCpf(cpf);
 
         // Validação do telefone
         String telefone;
@@ -831,8 +919,6 @@ public class Main {
             }
 
         } while (!telefone.matches("\\d{10,11}"));
-
-        cliente.setTelefone(telefone);
 
         // Validação do CEP
         String cep;
@@ -849,6 +935,7 @@ public class Main {
 
         System.out.println("\nConsultando endereço...");
 
+        // Consulta o endereço pela API ViaCEP
         Cliente endereco = viaCep.consultarCep(cep);
 
         if (endereco == null) {
@@ -856,16 +943,33 @@ public class Main {
             return;
         }
 
+        // Validação do número
+        String numero;
+
+        while (true) {
+            System.out.print("Novo número: ");
+            numero = scanner.nextLine().trim();
+
+            if (numero.length() > 10) {
+                System.out.println("O número deve ter no máximo 10 caracteres.");
+            } else {
+                break;
+            }
+        }
+
+        // Atualiza os dados somente após todas as validações
+        cliente.setNome(nome);
+        cliente.setCpf(cpf);
+        cliente.setTelefone(telefone);
         cliente.setCep(cep);
         cliente.setLogradouro(endereco.getLogradouro());
         cliente.setBairro(endereco.getBairro());
         cliente.setCidade(endereco.getCidade());
         cliente.setUf(endereco.getUf());
         cliente.setComplemento(endereco.getComplemento());
+        cliente.setNumero(numero);
 
-        System.out.print("Novo número: ");
-        cliente.setNumero(scanner.nextLine().trim());
-
+        // Atualização no banco de dados
         boolean sucesso = clienteDAO.atualizar(cliente);
 
         if (sucesso) {
@@ -874,6 +978,7 @@ public class Main {
             System.out.println("Não foi possível atualizar o cliente.");
         }
     }
+
 
 
 
@@ -923,6 +1028,8 @@ public class Main {
 
 
 
+
+
     public static void cadastrarVeiculo(Scanner scanner) {
 
         System.out.println("\n===== CADASTRO DE VEÍCULO =====");
@@ -934,11 +1041,11 @@ public class Main {
             System.out.print("Marca: ");
             marca = scanner.nextLine().trim();
 
-            if (marca.isEmpty()) {
-                System.out.println("A marca não pode ficar vazia!");
+            if (!validarTextoVeiculo(marca) || marca.length() > 50) {
+                System.out.println("Marca inválida! Informe até 50 caracteres.");
             }
 
-        } while (marca.isEmpty());
+        } while (!validarTextoVeiculo(marca) || marca.length() > 50);
 
         // Validação do modelo
         String modelo;
@@ -947,11 +1054,11 @@ public class Main {
             System.out.print("Modelo: ");
             modelo = scanner.nextLine().trim();
 
-            if (modelo.isEmpty()) {
-                System.out.println("O modelo não pode ficar vazio!");
+            if (!validarTextoVeiculo(modelo) || modelo.length() > 100) {
+                System.out.println("Modelo inválido! Informe até 100 caracteres.");
             }
 
-        } while (modelo.isEmpty());
+        } while (!validarTextoVeiculo(modelo) || modelo.length() > 100);
 
         // Validação do ano
         int ano;
@@ -983,14 +1090,26 @@ public class Main {
                     .toUpperCase();
 
             if (!placa.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}")) {
-                System.out.println("Placa inválida! Informe uma placa no formato ABC1234 ou ABC1D23.");
+                System.out.println(
+                        "Placa inválida! Informe uma placa no formato ABC1234 ou ABC1D23."
+                );
             }
 
         } while (!placa.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}"));
 
-        // Cor é opcional no banco de dados
-        System.out.print("Cor: ");
-        String cor = scanner.nextLine().trim();
+        // Validação da cor (opcional)
+        String cor;
+
+        while (true) {
+            System.out.print("Cor: ");
+            cor = scanner.nextLine().trim();
+
+            if (cor.length() > 30) {
+                System.out.println("A cor deve ter no máximo 30 caracteres.");
+            } else {
+                break;
+            }
+        }
 
         // Validação do valor da diária
         BigDecimal valorDiaria;
@@ -998,12 +1117,16 @@ public class Main {
         while (true) {
             try {
                 System.out.print("Valor da diária: R$ ");
+
                 valorDiaria = new BigDecimal(
                         scanner.nextLine().trim().replace(",", ".")
                 );
 
-                if (valorDiaria.compareTo(BigDecimal.ZERO) <= 0) {
-                    System.out.println("O valor da diária deve ser maior que zero!");
+                if (!validarValorDiaria(valorDiaria)) {
+                    System.out.println(
+                            "Valor inválido! Informe um valor maior que zero, "
+                                    + "até R$ 99.999.999,99 e com no máximo duas casas decimais."
+                    );
                     continue;
                 }
 
@@ -1014,6 +1137,7 @@ public class Main {
             }
         }
 
+        // Criação do veículo
         Veiculo veiculo = new Veiculo(
                 marca,
                 modelo,
@@ -1023,6 +1147,7 @@ public class Main {
                 valorDiaria
         );
 
+        // Cadastro no banco de dados
         boolean sucesso = veiculoDAO.cadastrar(veiculo);
 
         if (sucesso) {
@@ -1031,6 +1156,8 @@ public class Main {
             System.out.println("\nNão foi possível cadastrar o veículo.");
         }
     }
+
+
 
     public static void listarVeiculos() {
 
@@ -1051,11 +1178,13 @@ public class Main {
     }
 
 
+
     public static void atualizarVeiculo(Scanner scanner) {
 
         System.out.println("\n===== ATUALIZAR VEÍCULO =====");
 
         int id;
+
         while (true) {
             try {
                 System.out.print("Digite o ID do veículo: ");
@@ -1086,31 +1215,39 @@ public class Main {
             return;
         }
 
+        // Validação da marca
         String marca;
+
         do {
             System.out.print("Nova marca: ");
             marca = scanner.nextLine().trim();
 
-            if (marca.isEmpty()) {
-                System.out.println("A marca não pode ficar vazia!");
+            if (!validarTextoVeiculo(marca) || marca.length() > 50) {
+                System.out.println("Marca inválida! Verifique os dados.");
             }
-        } while (marca.isEmpty());
+
+        } while (!validarTextoVeiculo(marca));
 
         veiculoEncontrado.setMarca(marca);
 
+        // Validação do modelo
         String modelo;
+
         do {
             System.out.print("Novo modelo: ");
             modelo = scanner.nextLine().trim();
 
-            if (modelo.isEmpty()) {
-                System.out.println("O modelo não pode ficar vazio!");
+            if (!validarTextoVeiculo(modelo) || modelo.length() > 100) {
+                System.out.println("Modelo inválido! Verifique os dados.");
             }
-        } while (modelo.isEmpty());
+
+        } while (!validarTextoVeiculo(modelo));
 
         veiculoEncontrado.setModelo(modelo);
 
+        // Validação do ano
         int ano;
+
         while (true) {
             try {
                 System.out.print("Novo ano: ");
@@ -1120,6 +1257,7 @@ public class Main {
                     System.out.println("Ano inválido!");
                     continue;
                 }
+
                 break;
 
             } catch (NumberFormatException erro) {
@@ -1129,7 +1267,9 @@ public class Main {
 
         veiculoEncontrado.setAno(ano);
 
+        // Validação da placa
         String placa;
+
         do {
             System.out.print("Nova placa: ");
             placa = scanner.nextLine()
@@ -1139,25 +1279,45 @@ public class Main {
             if (!placa.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}")) {
                 System.out.println("Placa inválida! Informe ABC1234 ou ABC1D23.");
             }
+
         } while (!placa.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}"));
 
         veiculoEncontrado.setPlaca(placa);
 
-        System.out.print("Nova cor: ");
-        veiculoEncontrado.setCor(scanner.nextLine().trim());
+        // Atualização da cor
+        String cor;
 
+        do {
+            System.out.print("Nova cor: ");
+            cor = scanner.nextLine().trim();
+
+            if (cor.length() > 30 || (!cor.isEmpty() && !validarTextoVeiculo(cor))) {
+                System.out.println("Cor inválida! Use até 30 caracteres.");
+            }
+
+        } while (cor.length() > 30 || (!cor.isEmpty() && !validarTextoVeiculo(cor)));
+
+        veiculoEncontrado.setCor(cor);
+
+        // Validação do valor da diária
         BigDecimal valor;
+
         while (true) {
             try {
                 System.out.print("Novo valor da diária: R$ ");
+
                 valor = new BigDecimal(
                         scanner.nextLine().trim().replace(",", ".")
                 );
 
-                if (valor.compareTo(BigDecimal.ZERO) <= 0) {
-                    System.out.println("O valor da diária deve ser maior que zero!");
+                if (!validarValorDiaria(valor)) {
+                    System.out.println(
+                            "Valor inválido! Informe um valor maior que zero, "
+                                    + "até R$ 99.999.999,99 e com no máximo duas casas decimais."
+                    );
                     continue;
                 }
+
                 break;
 
             } catch (NumberFormatException erro) {
@@ -1167,6 +1327,7 @@ public class Main {
 
         veiculoEncontrado.setValorDiaria(valor);
 
+        // Atualização no banco de dados
         boolean sucesso = veiculoDAO.atualizar(veiculoEncontrado);
 
         if (sucesso) {
@@ -1175,6 +1336,7 @@ public class Main {
             System.out.println("\nNão foi possível atualizar o veículo.");
         }
     }
+
 
 
 

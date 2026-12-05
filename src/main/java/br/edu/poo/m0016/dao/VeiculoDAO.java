@@ -11,13 +11,14 @@ import java.util.List;
 
 public class VeiculoDAO {
 
+
     public boolean cadastrar(Veiculo veiculo) {
 
         String sql = """
-                INSERT INTO veiculos
-                (marca, modelo, ano, placa, cor, valor_diaria, disponivel)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """;
+            INSERT INTO veiculos
+            (marca, modelo, ano, placa, cor, valor_diaria, disponivel)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -33,10 +34,17 @@ public class VeiculoDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao cadastrar veículo: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1062) {
+                System.out.println("Já existe um veículo cadastrado com essa placa!");
+            } else {
+                System.out.println("Erro ao cadastrar veículo: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
     public List<Veiculo> listarTodos() {
 
@@ -71,14 +79,15 @@ public class VeiculoDAO {
         return veiculos;
     }
 
+
     public boolean atualizar(Veiculo veiculo) {
 
         String sql = """
-                UPDATE veiculos
-                SET marca = ?, modelo = ?, ano = ?, placa = ?,
-                    cor = ?, valor_diaria = ?, disponivel = ?
-                WHERE id_veiculo = ?
-                """;
+            UPDATE veiculos
+            SET marca = ?, modelo = ?, ano = ?, placa = ?,
+                cor = ?, valor_diaria = ?, disponivel = ?
+            WHERE id_veiculo = ?
+            """;
 
         try (Connection conexao = Conexao.conectar();
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -96,10 +105,17 @@ public class VeiculoDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao atualizar veículo: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1062) {
+                System.out.println("Já existe outro veículo cadastrado com essa placa!");
+            } else {
+                System.out.println("Erro ao atualizar veículo: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
 
     public boolean excluir(int idVeiculo) {

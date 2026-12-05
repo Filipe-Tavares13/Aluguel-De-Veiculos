@@ -115,6 +115,7 @@ public class ClienteDAO {
     }
 
 
+
     public boolean excluir(int idCliente) {
 
         String sql = "DELETE FROM clientes WHERE id_cliente = ?";
@@ -127,10 +128,17 @@ public class ClienteDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao excluir cliente: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1451) {
+                System.out.println("Não é possível excluir este cliente porque existem locações vinculadas a ele.");
+            } else {
+                System.out.println("Erro ao excluir cliente: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
 
 }

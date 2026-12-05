@@ -101,7 +101,9 @@ public class VeiculoDAO {
         }
     }
 
+
     public boolean excluir(int idVeiculo) {
+
         String sql = "DELETE FROM veiculos WHERE id_veiculo = ?";
 
         try (Connection conexao = Conexao.conectar();
@@ -112,9 +114,16 @@ public class VeiculoDAO {
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException erro) {
-            System.out.println("Erro ao excluir veículo: " + erro.getMessage());
+
+            if (erro.getErrorCode() == 1451) {
+                System.out.println("Não é possível excluir este veículo porque existem locações vinculadas a ele.");
+            } else {
+                System.out.println("Erro ao excluir veículo: " + erro.getMessage());
+            }
+
             return false;
         }
     }
+
 
 }
